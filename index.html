@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seveneves Timelapse for Squarespace</title>
+  <style>
+    :root {
+      --bg: #09101a;
+      --surface: rgba(13, 20, 33, 0.86);
+      --surface-2: rgba(255,255,255,0.04);
+      --text: #eef4ff;
+      --muted: #9eb0cf;
+      --accent: #77dbff;
+      --accent-2: #f2cf6b;
+      --border: rgba(255,255,255,0.10);
+      --danger: #ff9b8f;
+      --radius: 18px;
+      --shadow: 0 18px 48px rgba(0,0,0,0.34);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: transparent; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(119,219,255,0.12), transparent 28%),
+        radial-gradient(circle at 80% 0%, rgba(242,207,107,0.10), transparent 22%),
+        linear-gradient(180deg, #0c1320, #09101a 48%, #070b12 100%);
+    }
+    .shell {
+      width: min(100%, 1040px);
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .header {
+      padding: 18px 18px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .eyebrow {
+      color: var(--accent-2);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3.2vw, 34px);
+      line-height: 1.02;
+    }
+    .desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+    .badge {
+      align-self: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .controls {
+      padding: 0 18px 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+    }
+    .stat {
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .value {
+      margin-top: 6px;
+      font-size: clamp(17px, 2vw, 24px);
+      font-weight: 700;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: linear-gradient(180deg, #8de4ff, #63d2ff);
+      color: #031019;
+    }
+    button.secondary {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .slider-wrap {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    input[type="range"] { width: 100%; }
+    .stage {
+      padding: 0 12px 12px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(100,130,200,0.16), transparent 20%),
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.03), transparent 42%),
+        linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0));
+    }
+    .footer {
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .events {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .event {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(255,255,255,0.03);
+      min-height: 88px;
+    }
+    .event.active {
+      border-color: rgba(119,219,255,0.75);
+      background: rgba(119,219,255,0.09);
+    }
+    .event .t { color: var(--accent-2); font-size: 10px; text-transform: uppercase; letter-spacing: .1em; }
+    .event .h { margin: 4px 0 4px; font-weight: 700; font-size: 13px; }
+    .event .b { color: var(--muted); font-size: 12px; line-height: 1.35; }
+    @media (max-width: 860px) {
+      .header { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .events { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 560px) {
+      .shell { padding: 8px; }
+      .header, .controls, .footer { padding-left: 14px; padding-right: 14px; }
+      .stats, .events { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+      .desc { font-size: 13px; }
+      .badge { white-space: normal; }
+      canvas { aspect-ratio: 4 / 3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <article class="card">
+      <div class="header">
+        <div>
+          <div class="eyebrow">Interactive book visualization</div>
+          <h1>Seveneves moon fragment timelapse</h1>
+          <p class="desc">A Squarespace-friendly version of the model that starts with the seven large lunar fragments, then compresses the collision cascade through White Sky and the onset of the Hard Rain.</p>
+        </div>
+        <div class="badge">Optimized for blog embeds and mobile readers</div>
+      </div>
+
+      <div class="controls">
+        <div class="stats">
+          <div class="stat"><div class="label">Scene day</div><div class="value" id="dayVal">0</div></div>
+          <div class="stat"><div class="label">Large pieces</div><div class="value" id="largeVal">7</div></div>
+          <div class="stat"><div class="label">Fragments</div><div class="value" id="fragVal">7</div></div>
+          <div class="stat"><div class="label">Phase</div><div class="value" id="phaseVal" style="font-size:16px;">Zero</div></div>
+        </div>
+        <div class="slider-wrap">
+          <label for="time">Timelapse position</label>
+          <input id="time" type="range" min="0" max="1000" value="0" />
+        </div>
+        <div class="toolbar">
+          <button id="playBtn">Play</button>
+          <button id="resetBtn" class="secondary">Reset</button>
+          <button id="trailBtn" class="secondary">Trails: on</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <canvas id="viz" width="1200" height="760"></canvas>
+      </div>
+
+      <div class="footer">
+        <div class="events" id="events"></div>
+        <p>This is a book-inspired visual model rather than an exact orbital mechanics reconstruction. It is intentionally compact so it fits cleanly inside a Squarespace blog post without overwhelming the reading flow.</p>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('viz');
+    const ctx = canvas.getContext('2d');
+    const timeSlider = document.getElementById('time');
+    const playBtn = document.getElementById('playBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const trailBtn = document.getElementById('trailBtn');
+    const dayVal = document.getElementById('dayVal');
+    const largeVal = document.getElementById('largeVal');
+    const fragVal = document.getElementById('fragVal');
+    const phaseVal = document.getElementById('phaseVal');
+    const eventsEl = document.getElementById('events');
+
+    const earth = { x: canvas.width * 0.5, y: canvas.height * 0.60, r: 44 };
+    const bary = { x: canvas.width * 0.5, y: canvas.height * 0.22 };
+    const events = [
+      { day: 0, h: 'Zero', b: 'Moon breaks into seven major pieces.' },
+      { day: 30, h: 'Early collisions', b: 'Trajectories shift and debris begins to grow.' },
+      { day: 520, h: 'Cascade', b: 'Runaway fragmentation thickens the field.' },
+      { day: 701, h: 'Hard Rain', b: 'Sustained bombardment begins.' }
+    ];
+    eventsEl.innerHTML = events.map((e,i)=>`<div class="event" data-index="${i}"><div class="t">Day ${e.day}</div><div class="h">${e.h}</div><div class="b">${e.b}</div></div>`).join('');
+
+    const seeds = [1.00,0.92,0.85,0.78,0.72,0.63,0.58].map((m,i)=>({
+      mass:m, radius:18 + m*16, orbitR:70 + i*10 + (i%2)*4, angle0:i/7*Math.PI*2, speed:0.52 + i*0.05, wobble:7 + i*1.5, hue:195 + i*3
+    }));
+
+    let playing = false;
+    let showTrails = true;
+    let tick = 0;
+
+    function dayFromSlider(v){ return Math.round((v/1000)*730); }
+    function phase(day){ if(day<1)return 'Zero'; if(day<30)return 'Bound cluster'; if(day<520)return 'Cascade'; if(day<680)return 'Exponential'; if(day<701)return 'White Sky'; return 'Hard Rain'; }
+    function totalFragments(day){ if(day<20)return 7; if(day<200)return Math.round(7+(day-20)*0.08); if(day<520)return Math.round(21+(day-200)*0.22); if(day<680)return Math.round(92+(day-520)*1.25); if(day<701)return Math.round(292+(day-680)*3.8); return Math.round(372+(day-701)*4.8); }
+    function largeCount(day){ if(day<520)return 7; if(day<680)return 4; if(day<701)return 2; return 0; }
+
+    function updateReadout(day){
+      dayVal.textContent = day;
+      largeVal.textContent = largeCount(day);
+      fragVal.textContent = totalFragments(day);
+      phaseVal.textContent = phase(day);
+      let active = 0;
+      events.forEach((e,i)=>{ if(day>=e.day) active=i; });
+      document.querySelectorAll('.event').forEach((el,i)=>el.classList.toggle('active', i===active));
+    }
+
+    function bg(day){
+      if(!showTrails) ctx.clearRect(0,0,canvas.width,canvas.height);
+      else { ctx.fillStyle='rgba(7,11,18,0.22)'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+      for(let i=0;i<70;i++){
+        const x=(i*173)%canvas.width, y=(i*211)%canvas.height;
+        ctx.fillStyle=`rgba(255,255,255,${0.12 + (i%4)*0.03})`;
+        ctx.fillRect(x,y,1.2,1.2);
+      }
+      const glow = day<680 ? 0 : Math.min(0.42, (day-680)/45*0.42);
+      const g = ctx.createRadialGradient(earth.x, earth.y, earth.r, earth.x, earth.y, earth.r*5.8);
+      g.addColorStop(0, `rgba(180,210,255,${0.08+glow})`);
+      g.addColorStop(0.55, `rgba(160,180,255,${0.04+glow*0.5})`);
+      g.addColorStop(1, 'rgba(160,180,255,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r*5.8, 0, Math.PI*2); ctx.fill();
+    }
+
+    function drawEarth(day){
+      const glow = day>=680 ? Math.min(1,(day-680)/30) : 0;
+      ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r+glow*8, 0, Math.PI*2); ctx.fillStyle=`rgba(210,228,255,${0.08+glow*0.22})`; ctx.fill();
+      const eg = ctx.createRadialGradient(earth.x-10, earth.y-14, 8, earth.x, earth.y, earth.r);
+      eg.addColorStop(0, '#9ad2ff'); eg.addColorStop(0.56, '#2f669f'); eg.addColorStop(1, '#15324d');
+      ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r, 0, Math.PI*2); ctx.fillStyle=eg; ctx.fill();
+      if(glow>0){ ctx.strokeStyle=`rgba(255,165,136,${0.25+glow*0.25})`; ctx.lineWidth=5+glow*3; ctx.beginPath(); ctx.arc(earth.x, earth.y, earth.r+6, 0.12*Math.PI, 1.12*Math.PI); ctx.stroke(); }
+    }
+
+    function drawPieces(day, anim){
+      const lCount = largeCount(day);
+      const total = totalFragments(day);
+      for(let i=0;i<lCount;i++){
+        const p=seeds[i];
+        const ang=p.angle0 + anim*0.012*p.speed + Math.sin(anim*0.004+i)*0.08;
+        const r=p.orbitR + Math.sin(anim*0.008+i*1.7)*p.wobble;
+        const x=bary.x + Math.cos(ang)*r;
+        const y=bary.y + Math.sin(ang)*(r*0.66);
+        ctx.fillStyle=`hsl(${p.hue} 92% 77%)`;
+        ctx.shadowColor='rgba(119,219,255,0.35)'; ctx.shadowBlur=10;
+        ctx.beginPath(); ctx.arc(x,y,p.radius,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur=0; ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=1; ctx.stroke();
+      }
+      const secondary = Math.max(0,total-lCount), visible=Math.min(secondary,280);
+      for(let i=0;i<visible;i++){
+        const band=i%8, ring=104+band*15+(i%7)*2.5, ang=i*0.37+anim*(0.004+band*0.00065), jitter=Math.sin(i*2.1+anim*0.01)*(4+band);
+        const x=bary.x + Math.cos(ang)*(ring+jitter), y=bary.y + Math.sin(ang)*(ring*0.56+jitter);
+        const size=Math.max(1.1, 2.8-band*0.15);
+        ctx.fillStyle=band<3 ? 'rgba(242,207,107,0.92)' : 'rgba(242,207,107,0.62)';
+        ctx.beginPath(); ctx.arc(x,y,size,0,Math.PI*2); ctx.fill();
+      }
+      const inbound = day<680 ? 0 : Math.min(170, Math.round((day-680)*(day<701?2.9:4.6)));
+      for(let i=0;i<inbound;i++){
+        const prog=((anim*0.004)+i*0.021)%1, a=i*0.13;
+        const sx=bary.x+Math.cos(a)*(170+(i%17)*14), sy=bary.y+Math.sin(a)*(104+(i%13)*10);
+        const x=sx+(earth.x-sx)*prog, y=sy+(earth.y-sy)*prog;
+        const tx=sx+(earth.x-sx)*Math.max(0,prog-0.05), ty=sy+(earth.y-sy)*Math.max(0,prog-0.05);
+        ctx.strokeStyle='rgba(255,155,143,0.25)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(x,y); ctx.stroke();
+        ctx.fillStyle='rgba(255,155,143,0.92)'; ctx.beginPath(); ctx.arc(x,y,1.4+(i%3)*0.4,0,Math.PI*2); ctx.fill();
+      }
+    }
+
+    function drawBary(){
+      ctx.setLineDash([5,6]); ctx.strokeStyle='rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.arc(bary.x,bary.y,20,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(bary.x,bary.y,2.2,0,Math.PI*2); ctx.fill();
+    }
+
+    function frame(){
+      const v=Number(timeSlider.value), day=dayFromSlider(v);
+      updateReadout(day);
+      bg(day); drawEarth(day); drawBary(); drawPieces(day, tick + v*2);
+      if(playing){
+        const next=Math.min(1000, v+1.2);
+        timeSlider.value=next;
+        if(next>=1000){ playing=false; playBtn.textContent='Play'; }
+      }
+      tick += 1;
+      requestAnimationFrame(frame);
+    }
+
+    playBtn.addEventListener('click', ()=>{ playing=!playing; playBtn.textContent=playing?'Pause':'Play'; });
+    resetBtn.addEventListener('click', ()=>{ playing=false; playBtn.textContent='Play'; timeSlider.value=0; ctx.clearRect(0,0,canvas.width,canvas.height); });
+    trailBtn.addEventListener('click', ()=>{ showTrails=!showTrails; trailBtn.textContent=`Trails: ${showTrails?'on':'off'}`; ctx.clearRect(0,0,canvas.width,canvas.height); });
+    frame();
+  </script>
+</body>
+</html>
